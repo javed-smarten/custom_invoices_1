@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════
+         REPORT ACTION
+    ═══════════════════════════════════════════════════ -->
+    <record id="action_report_raja_invoice_sales_i" model="ir.actions.report">
+        <field name="name">Raja Invoice I</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_invoices.raja_invoice_i_sales</field>
+        <field name="report_file">custom_invoices.raja_invoice_i_sales</field>
+        <field name="print_report_name">'Invoice - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_raja_a4_i"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════
+         MAIN REPORT TEMPLATE
+    ═══════════════════════════════════════════════════ -->
+    <template id="raja_invoice_i_sales">
+        <t t-foreach="docs" t-as="o">
+
+            <div class="header" style="background-color: #edebe0;">
+                <div style="border: 1px solid #101010; padding: 10px; margin-bottom: 10px; overflow: auto;">
+
+                    <!-- Logo -->
+                    <div style="float: left; width: 70%;">
+                        <img style="max-width: 120px;"
+                            src="/custom_invoices/static/src/img/raja_intl.jpeg"
+                            alt="Logo"/>
+                    </div>
+
+                    <!-- Company Info -->
+                    <div style="float: right; width: 30%; text-align: left; font-size: 13px;">
+                        <strong>Raja International General Trading Company</strong><br/>
+                        Muhammed Thunayan Al-Ganim Street, Qibla, Kuwait.<br/>
+                        <span style="color: blue;">consumer@rajatrading.com</span><br/>
+                        +965-99585290
+                    </div>
+
+                </div>
+            </div>
+
+            <main>
+                <div class="article">
+                    <style>
+                        .clearfix { overflow: auto; }
+                        .raja-table { width: 100%; border-collapse: collapse; margin-top: 10px; border: 1px solid white; }
+                        .raja-table th { border-top: 1px solid white; padding: 7px 5px; text-align: left; font-size: 13px; }
+                        .raja-table td { padding: 8px 5px; font-size: 13px; vertical-align: top; border-top: 1px solid #D3D3D3; }
+                        .arabic-desc { display: block; direction: rtl; text-align: right; font-size: 12px; margin-top: 2px; }
+                        .total-section { overflow: auto; margin-top: 10px; }
+                        .total-box { float: right; width: 35%; }
+                        .total-line { border-top: 1px solid black; overflow: auto; padding-top: 6px; font-weight: bold; font-size: 13px; }
+                        .total-label { float: left; width: 50%; }
+                        .total-value { float: right; width: 50%; text-align: right; }
+                    </style>
+
+                    <div class="page">
+
+                        <!-- CUSTOMER INFO -->
+                        <div class="clearfix" style="margin-bottom: 25px; font-size: 14px;">
+                            <div style="float: right; width: 40%;">
+                                <strong style="font-weight: 900;">Customer:</strong><br/>
+                                <t t-out="o.partner_id.name or ''"/>
+                                <br/><br/>
+                                <strong style="font-weight: 900;">Delivery Address:</strong><br/>
+                                <t t-out="o.partner_shipping_id.name or ''"/>
+                            </div>
+                        </div>
+
+                        <!-- ORDER TITLE -->
+                        <div style="font-size: 28px; font-weight: normal; margin-bottom: 30px;">
+                            Sale Order # <t t-out="o.name or ''"/>
+                        </div>
+
+                        <!-- ORDER DATE -->
+                        <div style="margin-bottom: 20px; font-size: 14px;">
+                            <strong>Order Date:</strong>
+                            <t t-out="o.date_order or ''"/>
+                        </div>
+
+                        <!-- LINE TABLE -->
+                        <table class="raja-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;  font-weight: 900;">Sr.No.</th>
+                                    <th style="width: 16%; font-weight: 900;">Barcode</th>
+                                    <th style="width: 10%; font-weight: 900;">Item Code</th>
+                                    <th style="width: 34%; font-weight: 900;">Description</th>
+                                    <th style="width: 10%; font-weight: 900; text-align: right;">Quantity</th>
+                                    <th style="width: 11%; font-weight: 900; text-align: right;">Unit Price</th>
+                                    <th style="width: 14%; font-weight: 900; text-align: right;">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sr_no" t-value="1"/>
+                                <t t-foreach="o.order_line" t-as="line">
+                                    <tr>
+                                        <td>
+                                            <t t-out="sr_no"/>
+                                            <t t-set="sr_no" t-value="sr_no + 1"/>
+                                        </td>
+                                        <td><t t-out="line.product_id.barcode or ''"/></td>
+                                        <td><t t-out="line.product_id.default_code or ''"/></td>
+                                        <td>
+                                            <t t-out="line.name or ''"/>
+                                            <span class="arabic-desc" dir="rtl" style="text-align:left;">
+                                                <t t-out="line.product_id.with_context(lang='ar_SY').name != line.product_id.name and line.product_id.with_context(lang='ar_SY').name or ''"/>
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <t t-out="'%g' % line.product_uom_qty"/>
+                                            <t t-out="line.product_uom_id.name or ''"/>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <t t-out="'%.3f' % line.price_unit"/>
+                                            <t t-if="o.currency_id.name == 'KWD'"> د.ك</t>
+                                            <t t-else="">
+                                                <t t-esc="o.currency_id.symbol"/>
+                                            </t>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <t t-out="'%.3f' % line.price_subtotal"/>
+                                            <t t-if="o.currency_id.name == 'KWD'"> د.ك</t>
+                                            <t t-else="">
+                                                <t t-esc="o.currency_id.symbol"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- TOTAL -->
+                        <div class="total-section">
+                            <div class="total-box">
+                                <div class="total-line clearfix">
+                                    <div class="total-label">Total</div>
+                                    <div class="total-value">
+                                        <t t-out="'%.3f' % o.amount_total"/>
+                                        <t t-if="o.currency_id.name == 'KWD'"> د.ك</t>
+                                        <t t-else="">
+                                            <t t-esc="o.currency_id.symbol"/>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AMOUNT IN WORDS -->
+                        <div style="margin-top: 40px; font-weight: bold; font-size: 13px;">
+                            <t t-out="o.currency_id.amount_to_text(o.amount_total)"/> Only
+                        </div>
+
+                    </div>
+                </div>
+            </main>
+
+            <!-- FOOTER -->
+            <div class="footer">
+                <div style="overflow: auto; padding-top: 10px; margin: 0 30px;">
+                    <div style="float: left; width: 33%;">
+                        <strong style="font-size: 13px;">Prepared By</strong><br/>
+                        <span style="font-size: 13px;">
+                            <t t-out="o.create_uid.name or ''"/>
+                        </span>
+                    </div>
+                    <div style="float: left; width: 33%; text-align: center;">
+                        <strong style="font-size: 13px;">Salesman</strong><br/>
+                        <span style="font-size: 13px;">
+                            <t t-out="o.user_id.name or ''"/>
+                        </span>
+                    </div>
+                    <div style="float: left; width: 33%; text-align: right;">
+                        <strong style="font-size: 13px;">Receiver</strong><br/>
+                        <span style="font-size: 9px;">
+                            Page <span class="page"/> / <span class="topage"/>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════
+         REPORT ACTION
+    ═══════════════════════════════════════════════════ -->
+    <record id="action_report_raja_invoice_sales_iii" model="ir.actions.report">
+        <field name="name">Raja Invoice III</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">custom_invoices.raja_invoice_iii_sales</field>
+        <field name="report_file">custom_invoices.raja_invoice_iii_sales</field>
+        <field name="print_report_name">'Invoice - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_raja_a4_iii"/>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════
+         MAIN REPORT TEMPLATE
+         Prints 3 pages per order:
+           Page 1 — فائــورة / INVOICE
+           Page 2 — عملية بيع وتسليم
+           Page 3 — عملية بيع
+    ═══════════════════════════════════════════════════ -->
+    <template id="raja_invoice_iii_sales">
+        <t t-foreach="docs" t-as="o">
+
+            <style>
+                * { box-sizing: border-box; }
+                .clearfix { overflow: auto; }
+                .line-header {
+                    border-bottom: 1px solid #000;
+                    border-top: 1px solid #000;
+                    padding: 12px 0;
+                    font-weight: bold;
+                    font-size: 13px;
+                    margin-top: 10px;
+                    background-color: #f9f9f9;
+                }
+                .line-row {
+                    padding: 15px 0;
+                    font-size: 13px;
+                    border-bottom: 1px solid #eee;
+                }
+                .cell { display: inline-block; vertical-align: top; }
+                .c-sno   { width: 5%; }
+                .c-bar   { width: 10%; }
+                .c-code  { width: 10%; }
+                .c-desc  { width: 30%; }
+                .c-qty   { width: 10%; text-align: center; }
+                .c-unit  { width: 8%;  text-align: center; }
+                .c-price { width: 8%;  text-align: right; }
+                .c-amt   { width: 15%; text-align: right; }
+                .arabic-desc {
+                    display: block;
+                    direction: rtl;
+                    text-align: right;
+                    font-size: 11px;
+                    margin-top: 3px;
+                    color: #555;
+                }
+            </style>
+
+            <!-- ─────────────────────────────────────────
+                 PAGE 1 — فائــورة / INVOICE
+            ───────────────────────────────────────── -->
+
+            <!-- HEADER 1 -->
+            <div class="header">
+                <t t-call="custom_invoices.raja_invoice_iii_sales_header_block">
+                    <t t-set="page_title">فائــورة / INVOICE</t>
+                </t>
+            </div>
+
+            <main>
+            <div class="article">
+                <div class="page">
+                    <t t-call="custom_invoices.raja_invoice_iii_sales_lines"/>
+                </div>
+            </div>
+            </main>
+
+            <!-- FOOTER 1 -->
+            <div class="footer">
+                <t t-call="custom_invoices.raja_invoice_iii_sales_footer"/>
+            </div>
+
+            <!-- ─────────────────────────────────────────
+                 PAGE 2 — عملية بيع وتسليم
+            ───────────────────────────────────────── -->
+
+            <!-- HEADER 2 -->
+            <div class="header">
+                <t t-call="custom_invoices.raja_invoice_iii_sales_header_block">
+                    <t t-set="page_title">عملية بيع وتسليم</t>
+                </t>
+            </div>
+
+            <main>
+            <div class="article">
+                <div class="page">
+                    <t t-call="custom_invoices.raja_invoice_iii_sales_lines"/>
+                </div>
+            </div>
+            </main>
+
+            <!-- FOOTER 2 -->
+            <div class="footer">
+                <t t-call="custom_invoices.raja_invoice_iii_sales_footer"/>
+            </div>
+
+            <!-- ─────────────────────────────────────────
+                 PAGE 3 — عملية بيع
+            ───────────────────────────────────────── -->
+
+            <!-- HEADER 3 -->
+            <div class="header">
+                <t t-call="custom_invoices.raja_invoice_iii_sales_header_block">
+                    <t t-set="page_title">عملية بيع</t>
+                </t>
+            </div>
+
+            <main>
+            <div class="article">
+                <div class="page">
+                    <t t-call="custom_invoices.raja_invoice_iii_sales_lines"/>
+                </div>
+            </div>
+            </main>
+
+            <!-- FOOTER 3 -->
+            <div class="footer">
+                <t t-call="custom_invoices.raja_invoice_iii_sales_footer"/>
+            </div>
+
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════
+         SHARED HEADER BLOCK
+         Call with t-set="page_title" to set the Arabic title
+    ═══════════════════════════════════════════════════ -->
+    <template id="raja_invoice_iii_sales_header_block">
+        <div style="padding: 5px 15px; margin-bottom: 10px;">
+
+            <div style="text-align: center; margin-bottom: 15px;">
+                <img style="max-width: 150px; max-height: 80px;"
+                    src="/custom_invoices/static/src/img/alkazemi.jpeg"
+                    alt="Logo"/>
+            </div>
+
+            <div style="text-align: center; font-size: 14px; margin-bottom: 5px;">
+                <span dir="rtl" style="font-size: 16px;">
+                    شركة مجموعة الكاظمي الدولية للتجارة العامة والمقاولات ذ م م
+                </span>
+            </div>
+
+            <div style="text-align: center; font-size: 18px; margin-bottom: 5px;">
+                P.O BOX 403, SAFAT - 13005, KUWAIT, TEL 25735716 FAX 25733715
+            </div>
+
+            <!-- Dynamic title per page -->
+            <div style="text-align: center; font-size: 22px;font-weight:700; border-bottom: 1px solid #808080; padding: 8px 0; margin-bottom: 15px;">
+                <span style="font-family: Arial;" dir="rtl">
+                    <t t-out="page_title"/>
+                </span>
+            </div>
+
+            <!-- Customer / Order Info -->
+            <div class="clearfix" style="font-size: 13px;">
+
+                <!-- LEFT -->
+                <div style="float: left; width: 65%;">
+                    <div>
+                        <span style="">Customer Name.... :</span>
+                        <t t-out="o.partner_id.name or ''"/>
+                    </div>
+                    <div>
+                        <span style="">Ship To...................... :</span>
+                        <t t-out="o.partner_shipping_id.name or ''"/>
+                    </div>
+                    <div>
+                        <span style="">Contact Person..... :</span>
+                        <span></span>
+                    </div>
+                    <div>
+                        <span style="">Customer A/C No. :</span>
+                        <span></span>
+                    </div>
+                    <div>
+                        <span style="">Delivered from...... :</span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <!-- RIGHT -->
+                <div style="float: right; width: 35%;">
+                    <div>
+                        <span style="">Sales Quotation No. :</span>
+                        <t t-out="o.name or ''"/>
+                    </div>
+                    <div>
+                        <span style="">Quotation Date......... :</span>
+                        <t t-out="o.date_order.strftime('%d-%b-%Y') if o.date_order else ''"/>
+                    </div>
+                    <div>
+                        <span style="">Customer PO.............. :</span>
+                        <t t-out="o.client_order_ref or ''"/>
+                    </div>
+                    <div>
+                        <span style="">Page................................  : <span class="page"/> / <span class="topage"/>
+                        </span>
+                    </div>
+                    <div>
+                        <span style="">Payment........................ :</span>
+                    </div>
+                    <div>
+                        <span style="">Delivery No.................. :</span>
+                        <t t-set="picking" t-value="o.picking_ids and o.picking_ids[0] or False"/>
+                        <t t-esc="picking.name if picking else ''"/>
+                        <span></span>
+                    </div>
+                    <div>
+                        <span style="">Delivery Date.............. :</span>
+                        <t t-set="picking" t-value="o.picking_ids and o.picking_ids[0] or False"/>
+                        <t t-esc="picking.scheduled_date if picking else ''"/>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════
+         SHARED LINE ROWS (identical across all 3 pages)
+    ═══════════════════════════════════════════════════ -->
+    <template id="raja_invoice_iii_sales_lines">
+        <div style="font-family: Arial, sans-serif; color: #000; padding: 0 20px;">
+            <table style="width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; border: none;">
+                <thead>
+                    <tr style="background-color: #f9f9f9;">
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: left;   width: 5%;  border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">SNo</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: left;   width: 10%; border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Barcode</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: left;   width: 10%; border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Item Code</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: left;   width: 30%; border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Description</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: center; width: 10%; border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Qty</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: center; width: 8%;  border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Unit</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: right;  width: 8%;  border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Unit Price</th>
+                        <th style="padding: 10px 5px; font-size: 13px; font-weight: bold; text-align: right;  width: 15%; border-top: 1px solid #000; border-bottom: 1px solid #000; border-left: none; border-right: none;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="sr_no" t-value="1"/>
+                    <t t-foreach="o.order_line" t-as="line">
+                        <tr style="border: none;">
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; border: none;">
+                                <t t-out="sr_no"/>
+                                <t t-set="sr_no" t-value="sr_no + 1"/>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; border: none;">
+                                <t t-out="line.product_id.barcode or ''"/>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; border: none;">
+                                <t t-out="line.product_id.default_code or ''"/>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; border: none;">
+                                <t t-out="line.name or ''"/>
+                                <span style="display: block; direction: rtl; text-align: right; font-size: 11px; margin-top: 3px; color: #555; text-align:left;" dir="rtl">
+                                    <t t-out="line.product_id.with_context(lang='ar_SY').name != line.product_id.name and line.product_id.with_context(lang='ar_SY').name or ''"/>
+                                </span>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; text-align: center; border: none;">
+                                <t t-out="int(line.product_uom_qty)"/>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; text-align: center; border: none;">
+                                <t t-out="line.product_uom_id.name or ''"/>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; text-align: right; border: none;">
+                                <t t-out="'%.3f' % line.price_unit"/>
+                            </td>
+                            <td style="padding: 10px 5px; font-size: 13px; vertical-align: top; text-align: right; border: none;">
+                                <t t-out="'%.3f' % line.price_subtotal"/>
+                                
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════
+         SHARED FOOTER (identical across all 3 pages)
+    ═══════════════════════════════════════════════════ -->
+    <template id="raja_invoice_iii_sales_footer">
+        <div style="margin-top: 20px; padding-top: 15px;">
+
+            <div style="overflow: auto; margin-bottom: 10px;">
+
+                <div style="float: left; width: 50%; padding-top: 30px;">
+                    <span style=" font-size: 12px; margin-left: 25px;">
+                        <t t-out="o.currency_id.amount_to_text(o.amount_total)"/>
+                    </span>
+                </div>
+
+                <div style="float: right; width: 20%; text-align: left; font-size: 12px;">
+
+                    <!-- Gross Total (before discount) -->
+                    <t t-set="gross_total"
+                    t-value="sum([(line.price_unit or 0.0) * (line.product_uom_qty or 0.0) for line in o.order_line])"/>
+
+                    <!-- Total Discount -->
+                    <t t-set="total_discount"
+                    t-value="sum([((line.price_unit or 0.0) * (line.product_uom_qty or 0.0) * (line.discount or 0.0) / 100.0) for line in o.order_line])"/>
+
+                    <div>
+                        <span>Amount............. :</span>
+                        <t t-out="'%.3f' % gross_total"/>
+                    </div>
+
+                    <div>
+                        <span>Discount........... :</span>
+                        <t t-out="'%.3f' % total_discount"/>
+                    </div>
+
+                    <div>
+                        <span>Net Amount..... :</span>
+                        <strong>
+                            <t t-out="'%.3f' % o.amount_total"/>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr/>
+
+            <div style="text-align: center; font-size: 12px; margin: 20px 90px 75px;">
+                Goods mentioned on this invoice received in good condition where quantities are correct and I guaranteed to settle its amount on due time
+            </div>
+
+            <div style="overflow: auto; text-align: center; margin-top: 30px;font-size:12px;">
+                <div style="float: left; width: 25%;">
+                    Prepared By<br/>
+                    <t t-out="o.create_uid.name or ''"/>
+                </div>
+                <div style="float: left; width: 25%;">
+                    Approved By
+                </div>
+                <div style="float: left; width: 25%;">
+                    Delivered By
+                </div>
+                <div style="float: left; width: 25%;">
+                    Received By
+                </div>
+            </div>
+
+        </div>
+    </template>
+
+</odoo>
